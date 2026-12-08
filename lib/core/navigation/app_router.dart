@@ -1,11 +1,11 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quem_te_representa/core/navigation/routes.dart';
-import 'package:quem_te_representa/features/favorites/favorites_screen.dart';
+import 'package:quem_te_representa/features/representatives/screens/favorites_screen.dart';
 import 'package:quem_te_representa/app/home_shell.dart';
-import 'package:quem_te_representa/features/representatives/representatives_screen.dart';
-import 'package:quem_te_representa/features/representatives/expenses_screen.dart';
-import 'package:quem_te_representa/features/representatives/representative_detail_screen.dart';
+import 'package:quem_te_representa/features/representatives/screens/expenses_screen.dart';
+import 'package:quem_te_representa/features/representatives/screens/representative_detail_screen.dart';
+import 'package:quem_te_representa/features/representatives/screens/representatives_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
