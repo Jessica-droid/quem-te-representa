@@ -12,3 +12,5 @@
 ## Checklist
 - [ ] `dart format .` e `flutter analyze` sem pendências
 - [ ] Testado no emulador ou dispositivo
+- [ ] Adicionou ao menos uma label correspondente ao tipo de trabalho realizado nesse PR
+- [ ] Adicionou ao menos uma label correspondente a área que esse PR abrange?
