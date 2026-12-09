@@ -17,10 +17,10 @@ Tabela
 -->
 
 ## Code Checklist
-- [ ] `dart format .` e `flutter analyze` sem pendências
+<!-- Só o que o CI não consegue verificar. Format e analyze já são checados pelo workflow Code Analysis. -->
 - [ ] Testado no emulador ou dispositivo
 
 ## PR Checklist
-- [ ] Adicionou uma label correspondente ao tipo de trabalho realizado nesse PR (obrigatório)
+- [ ] Adicionou uma (e só uma) label `type: ...` correspondente ao tipo de trabalho realizado nesse PR (obrigatório)
 - [ ] Adicionou uma label correspondente a área que esse PR abrange (se o cenário se aplica)
 - [ ] Adicionou evidências visuais (print e/ou gravação) das alterações realizadas (se o cenário se aplica)
