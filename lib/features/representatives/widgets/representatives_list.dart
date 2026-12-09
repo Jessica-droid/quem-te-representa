@@ -1,34 +1,23 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:quem_te_representa/core/network/api_client.dart';
-import 'package:quem_te_representa/features/representatives/data/representatives_api.dart';
-import 'package:quem_te_representa/features/representatives/data/representatives_repository.dart';
 import 'package:quem_te_representa/features/representatives/models/representative.dart';
+import 'package:quem_te_representa/features/representatives/widgets/representatives_list_item.dart';
 
-class RepresentativesList extends StatefulWidget {
-  const RepresentativesList({super.key});
+class RepresentativesList extends StatelessWidget {
+  const RepresentativesList({
+    super.key,
+    required this._representativesList,
+    required this.onItemClick,
+    required this.onFavoriteClick,
+  });
 
-  @override
-  State<StatefulWidget> createState() => _RepresentativesListState();
-}
-
-class _RepresentativesListState extends State<RepresentativesList> {
-  // TODO remove after viewmodel setup
-  final _repository = RepresentativesRepositoryImpl(
-    RepresentativesApi(ApiClient.dio),
-  );
-
-  late final Future<List<Representative>> _future;
-
-  @override
-  void initState() {
-    super.initState();
-    _future = _repository.getRepresentatives();
-  }
+  final Future<List<Representative>> _representativesList;
+  final void Function(Representative) onItemClick;
+  final void Function(Representative) onFavoriteClick;
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
-      future: _future,
+      future: _representativesList,
       builder: (context, snapshot) {
         //TODO transfer the state control to viewmodel
         if (snapshot.connectionState != ConnectionState.done) {
@@ -42,38 +31,21 @@ class _RepresentativesListState extends State<RepresentativesList> {
 
         final items = snapshot.data!;
 
-        return ListView.builder(
+        return ListView.separated(
           itemCount: items.length,
+          separatorBuilder: (BuildContext context, int index) =>
+              SizedBox(height: 8),
           itemBuilder: (context, index) {
             final representative = items[index];
 
-            return _representativeListItem(representative);
+            return RepresentativesListItem(
+              representative: representative,
+              onItemClick: onItemClick,
+              onFavoriteClick: onFavoriteClick,
+            );
           },
         );
       },
     );
   }
 }
-
-Widget _representativeListItem(Representative representative) => ListTile(
-  leading: CircleAvatar(
-    child: ClipOval(
-      child: Image.network(
-        representative.photoUrl,
-        width: 40,
-        height: 40,
-        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => const Icon(Icons.person),
-      ),
-    ),
-  ),
-  title: Text(representative.name),
-  subtitle: Text('${representative.partyAcronym} · ${representative.state}'),
-  trailing: IconButton(
-    onPressed: () {
-      //TODO setup favorite function
-    },
-    icon: Icon(Icons.star),
-  ),
-);
