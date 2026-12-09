@@ -16,8 +16,11 @@ Tabela
 | Linha 1, Item A | Linha 1, Item B | Linha 1, Item C |
 -->
 
-## Checklist
+## Code Checklist
 - [ ] `dart format .` e `flutter analyze` sem pendências
 - [ ] Testado no emulador ou dispositivo
-- [ ] Adicionou ao menos uma label correspondente ao tipo de trabalho realizado nesse PR
-- [ ] Adicionou ao menos uma label correspondente a área que esse PR abrange?
+
+## PR Checklist
+- [ ] Adicionou uma label correspondente ao tipo de trabalho realizado nesse PR (obrigatório)
+- [ ] Adicionou uma label correspondente a área que esse PR abrange (se o cenário se aplica)
+- [ ] Adicionou evidências visuais (print ou gravação) das alterações realizadas (se o cenário se aplica)
