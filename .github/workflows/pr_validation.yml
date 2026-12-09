@@ -1,13 +1,13 @@
 name: PR Validation
 
 # Valida regras do PR que não dependem do código: labels e checklists.
-# Roda de novo sempre que o PR é editado (corpo) ou as labels mudam, então
-# basta marcar o item/adicionar a label que o check atualiza sozinho.
+# Roda de novo sempre que o PR é editado (corpo), as labels ou os assignees
+# mudam, então basta corrigir que o check atualiza sozinho.
 
 on:
   pull_request:
     branches: [main]
-    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled, assigned, unassigned]
 
 permissions:
   contents: read
@@ -33,7 +33,12 @@ jobs:
               errors.push(`Use só uma label "type: ..." por PR (encontradas: ${typeLabels.join(', ')}). Se o PR faz mais de um tipo de trabalho, considere dividi-lo.`);
             }
 
-            // 2) O PR mexe em código? (mesma regra do workflow Code Analysis)
+            // 2) Ao menos um assignee (quem é responsável por levar o PR até o merge)
+            if ((pr.assignees ?? []).length === 0) {
+              errors.push('Adicione ao menos um assignee ao PR.');
+            }
+
+            // 3) O PR mexe em código? (mesma regra do workflow Code Analysis)
             const files = await github.paginate(github.rest.pulls.listFiles, {
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -61,7 +66,7 @@ jobs:
                 label: m[2].trim(),
               }));
 
-            // 3) Code Checklist: todos marcados, exceto em PRs sem código.
+            // 4) Code Checklist: todos marcados, exceto em PRs sem código.
             if (codeFiles.length === 0) {
               core.info('PR sem arquivos de código: Code Checklist não é obrigatório.');
             } else {
@@ -76,7 +81,7 @@ jobs:
               }
             }
 
-            // 4) PR Checklist: o primeiro item é obrigatório.
+            // 5) PR Checklist: o primeiro item é obrigatório.
             const prSection = section('PR Checklist');
             if (prSection === null) {
               errors.push('Seção "## PR Checklist" não encontrada no corpo do PR.');
