@@ -1,0 +1,72 @@
+name: Code Analysis
+
+# Este workflow cuida só de análise estática (format + analyze).
+# Testes ficarão num workflow separado, para que uma falha de
+# formatação não esconda o resultado dos testes (e vice-versa).
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Histórico completo para conseguir comparar a branch do PR com a base.
+          fetch-depth: 0
+
+      # O job SEMPRE roda (e sempre reporta um status), porque "analyze" é
+      # check obrigatório na main. Se usássemos `paths-ignore` no gatilho, o
+      # workflow nem iniciaria em PRs só de docs e o check ficaria "pendente"
+      # para sempre, bloqueando o merge. Por isso a decisão de pular fica
+      # dentro do job: os passos pesados são pulados e o job termina verde.
+      - name: Detectar se o PR altera código
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Push na main: sempre analisa tudo.
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Três pontos (A...B) = só o que mudou na branch do PR desde que ela
+          # saiu da base, sem trazer mudanças novas da main.
+          changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+          echo "Arquivos alterados:"
+          echo "$changed"
+
+          # Arquivos que não afetam o código Dart: Markdown, docs/, LICENSE e
+          # .github/ (templates, workflows). Exceção: mudar este próprio
+          # workflow conta como código, para que ele seja testado no PR.
+          code_files=$(echo "$changed" \
+            | grep -vE '(\.md$|^docs/|^LICENSE$|^\.github/)' || true)
+          if echo "$changed" | grep -qx '.github/workflows/code_analysis.yml'; then
+            code_files="$code_files .github/workflows/code_analysis.yml"
+          fi
+
+          if [ -n "$(echo "$code_files" | tr -d '[:space:]')" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::PR só de documentação/configuração: format e analyze foram pulados."
+          fi
+
+      - uses: subosito/flutter-action@v2
+        if: steps.changes.outputs.code == 'true'
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+        if: steps.changes.outputs.code == 'true'
+      - run: dart format --output=none --set-exit-if-changed .
+        if: steps.changes.outputs.code == 'true'
+      - run: flutter analyze
+        if: steps.changes.outputs.code == 'true'
