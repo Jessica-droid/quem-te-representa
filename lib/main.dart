@@ -13,6 +13,7 @@ class QuemTeRepresenta extends StatelessWidget {
       title: "Quem te Representa",
       theme: app_theme.light,
       routerConfig: appRouter,
+      debugShowCheckedModeBanner: false,
     );
   }
 }

@@ -7,19 +7,25 @@ class FavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text('Lista de favoritos'),
-        Padding(
-          padding: const EdgeInsets.only(top: 8.0),
-          child: ElevatedButton(
-            onPressed: () => context.go(AppRoutes.representatives),
-            child: Text('Buscar deputados'),
-          ),
+    return Scaffold(
+      appBar: AppBar(title: Text('Favoritos')),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text('Lista de favoritos'),
+            Padding(
+              padding: const EdgeInsets.only(top: 8.0),
+              child: ElevatedButton(
+                onPressed: () => context.go(AppRoutes.representatives),
+                child: Text('Buscar deputados'),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
