@@ -43,14 +43,14 @@ jobs:
           echo "Arquivos alterados:"
           echo "$changed"
 
-          # Arquivos que não afetam o código Dart: Markdown, docs/, LICENSE e
-          # .github/ (templates, workflows). Exceção: mudar este próprio
-          # workflow conta como código, para que ele seja testado no PR.
-          code_files=$(echo "$changed" \
-            | grep -vE '(\.md$|^docs/|^LICENSE$|^\.github/)' || true)
-          if echo "$changed" | grep -qx '.github/workflows/code_analysis.yml'; then
-            code_files="$code_files .github/workflows/code_analysis.yml"
-          fi
+          # Arquivos que não afetam o app: Markdown, docs/, LICENSE e .github/
+          # (templates). Exceção: .github/workflows/ conta como código, porque
+          # mudar um workflow pode quebrar o próprio CI.
+          code_files=$(echo "$changed" | awk '
+            /\.md$/ || /^docs\// || /^LICENSE$/ { next }
+            /^\.github\// && !/^\.github\/workflows\// { next }
+            { print }
+          ')
 
           if [ -n "$(echo "$code_files" | tr -d '[:space:]')" ]; then
             echo "code=true" >> "$GITHUB_OUTPUT"

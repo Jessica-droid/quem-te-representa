@@ -23,10 +23,14 @@ jobs:
             const pr = context.payload.pull_request;
             const errors = [];
 
-            // 1) Ao menos uma label "type: ..."
-            const labels = pr.labels.map((l) => l.name);
-            if (!labels.some((name) => name.startsWith('type: '))) {
-              errors.push('Adicione ao menos uma label "type: ..." (ex.: type: feature, type: fix, type: docs).');
+            // 1) Exatamente uma label "type: ..." (um tipo de trabalho por PR)
+            const typeLabels = pr.labels
+              .map((l) => l.name)
+              .filter((name) => name.startsWith('type: '));
+            if (typeLabels.length === 0) {
+              errors.push('Adicione uma label "type: ..." (ex.: type: feature, type: fix, type: docs).');
+            } else if (typeLabels.length > 1) {
+              errors.push(`Use só uma label "type: ..." por PR (encontradas: ${typeLabels.join(', ')}). Se o PR faz mais de um tipo de trabalho, considere dividi-lo.`);
             }
 
             // 2) O PR mexe em código? (mesma regra do workflow Code Analysis)
@@ -36,7 +40,8 @@ jobs:
               pull_number: pr.number,
               per_page: 100,
             });
-            const nonCode = [/\.md$/i, /^docs\//, /^LICENSE$/, /^\.github\//];
+            // .github/workflows/ conta como código: mudar um workflow pode quebrar o CI.
+            const nonCode = [/\.md$/i, /^docs\//, /^LICENSE$/, /^\.github\/(?!workflows\/)/];
             const codeFiles = files
               .map((f) => f.filename)
               .filter((name) => !nonCode.some((re) => re.test(name)));
