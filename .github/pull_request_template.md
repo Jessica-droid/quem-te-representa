@@ -18,7 +18,7 @@ Tabela
 
 ## Code Checklist
 <!-- Só o que o CI não consegue verificar. Format e analyze já são checados pelo workflow Code Analysis. -->
-- [ ] Testado no emulador ou dispositivo
+- [ ] Validado no ambiente afetado (device/emulador para o app, execução do workflow para CI)
 
 ## PR Checklist
 - [ ] Adicionou uma (e só uma) label `type: ...` correspondente ao tipo de trabalho realizado nesse PR (obrigatório)
