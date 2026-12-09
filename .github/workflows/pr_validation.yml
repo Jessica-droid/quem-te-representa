@@ -1,0 +1,101 @@
+name: PR Validation
+
+# Valida regras do PR que não dependem do código: labels e checklists.
+# Roda de novo sempre que o PR é editado (corpo), as labels ou os assignees
+# mudam, então basta corrigir que o check atualiza sozinho.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled, assigned, unassigned]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const errors = [];
+
+            // 1) Exatamente uma label "type: ..." (um tipo de trabalho por PR)
+            const typeLabels = pr.labels
+              .map((l) => l.name)
+              .filter((name) => name.startsWith('type: '));
+            if (typeLabels.length === 0) {
+              errors.push('Adicione uma label "type: ..." (ex.: type: feature, type: fix, type: docs).');
+            } else if (typeLabels.length > 1) {
+              errors.push(`Use só uma label "type: ..." por PR (encontradas: ${typeLabels.join(', ')}). Se o PR faz mais de um tipo de trabalho, considere dividi-lo.`);
+            }
+
+            // 2) Ao menos um assignee (quem é responsável por levar o PR até o merge)
+            if ((pr.assignees ?? []).length === 0) {
+              errors.push('Adicione ao menos um assignee ao PR.');
+            }
+
+            // 3) O PR mexe em código? (mesma regra do workflow Code Analysis)
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+            // .github/workflows/ conta como código: mudar um workflow pode quebrar o CI.
+            const nonCode = [/\.md$/i, /^docs\//, /^LICENSE$/, /^\.github\/(?!workflows\/)/];
+            const codeFiles = files
+              .map((f) => f.filename)
+              .filter((name) => !nonCode.some((re) => re.test(name)));
+
+            // Lê o corpo ignorando comentários HTML (<!-- ... -->) do template.
+            const body = (pr.body ?? '').replace(/<!--[\s\S]*?-->/g, '');
+
+            // Pega o texto entre "## <título>" e o próximo "## ".
+            const section = (title) => {
+              const re = new RegExp(`^##\\s+${title}\\s*$([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))`, 'im');
+              return body.match(re)?.[1] ?? null;
+            };
+            // Lista os itens "- [ ] texto" / "- [x] texto" de uma seção.
+            const checkItems = (text) =>
+              [...text.matchAll(/^\s*[-*]\s+\[([ xX])\]\s+(.*)$/gm)].map((m) => ({
+                checked: m[1].toLowerCase() === 'x',
+                label: m[2].trim(),
+              }));
+
+            // 4) Code Checklist: todos marcados, exceto em PRs sem código.
+            if (codeFiles.length === 0) {
+              core.info('PR sem arquivos de código: Code Checklist não é obrigatório.');
+            } else {
+              core.info(`Arquivos de código no PR: ${codeFiles.join(', ')}`);
+              const code = section('Code Checklist');
+              if (code === null) {
+                errors.push('Seção "## Code Checklist" não encontrada no corpo do PR.');
+              } else {
+                checkItems(code)
+                  .filter((item) => !item.checked)
+                  .forEach((item) => errors.push(`Code Checklist: marque "${item.label}".`));
+              }
+            }
+
+            // 5) PR Checklist: o primeiro item é obrigatório.
+            const prSection = section('PR Checklist');
+            if (prSection === null) {
+              errors.push('Seção "## PR Checklist" não encontrada no corpo do PR.');
+            } else {
+              const first = checkItems(prSection)[0];
+              if (!first) {
+                errors.push('PR Checklist está vazio.');
+              } else if (!first.checked) {
+                errors.push(`PR Checklist: marque "${first.label}".`);
+              }
+            }
+
+            if (errors.length > 0) {
+              core.setFailed(`O PR não atende às regras:\n- ${errors.join('\n- ')}`);
+            } else {
+              core.info('Tudo certo com labels e checklists.');
+            }
