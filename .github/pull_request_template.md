@@ -22,5 +22,6 @@ Tabela
 
 ## PR Checklist
 - [ ] Adicionou uma (e só uma) label `type: ...` correspondente ao tipo de trabalho realizado nesse PR (obrigatório)
+- [ ] Atribuiu um assignee ao PR (obrigatório)
 - [ ] Adicionou uma label correspondente a área que esse PR abrange (se o cenário se aplica)
 - [ ] Adicionou evidências visuais (print e/ou gravação) das alterações realizadas (se o cenário se aplica)
