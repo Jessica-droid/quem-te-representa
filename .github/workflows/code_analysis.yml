@@ -1,8 +1,8 @@
 name: Code Analysis
 
 # Este workflow cuida só de análise estática (format + analyze).
-# Testes ficarão num workflow separado, para que uma falha de
-# formatação não esconda o resultado dos testes (e vice-versa).
+# Os testes ficam no workflow Unit Tests (unit_tests.yml), para que uma
+# falha de formatação não esconda o resultado dos testes (e vice-versa).
 
 on:
   pull_request:
