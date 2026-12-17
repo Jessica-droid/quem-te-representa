@@ -1,0 +1,66 @@
+name: Unit Tests
+
+# Este workflow cuida só dos testes (flutter test). A análise estática
+# (format + analyze) fica no Code Analysis, para que uma falha de
+# formatação não esconda o resultado dos testes (e vice-versa).
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Histórico completo para conseguir comparar a branch do PR com a base.
+          fetch-depth: 0
+
+      # Mesmo modelo do Code Analysis: o job SEMPRE roda e sempre reporta um
+      # status, para que "test" possa virar check obrigatório na main sem
+      # travar PRs que não mexem em código. Não usamos `paths` no gatilho
+      # porque aí o workflow nem iniciaria e o check ficaria "pendente".
+      - name: Detectar se o PR altera código testável
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Push na main: sempre roda os testes.
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Três pontos (A...B) = só o que mudou na branch do PR desde que ela
+          # saiu da base, sem trazer mudanças novas da main.
+          changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+          echo "Arquivos alterados:"
+          echo "$changed"
+
+          # Aqui a regra é uma lista do que CONTA (allowlist), e não do que é
+          # ignorado: só código Dart, testes, dependências e o próprio workflow
+          # podem mudar o resultado de `flutter test`. Pastas de plataforma
+          # (android/, ios/, web/...) não afetam testes unitários.
+          test_files=$(echo "$changed" | grep -E '^(lib/|test/|pubspec\.(yaml|lock)$|analysis_options\.yaml$|\.github/workflows/unit_tests\.yml$)' || true)
+
+          if [ -n "$test_files" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::PR sem mudanças em lib/, test/ ou pubspec: testes foram pulados."
+          fi
+
+      - uses: subosito/flutter-action@v2
+        if: steps.changes.outputs.code == 'true'
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+        if: steps.changes.outputs.code == 'true'
+      - run: flutter test
+        if: steps.changes.outputs.code == 'true'
