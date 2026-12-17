@@ -8,8 +8,8 @@ class ExpensesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Relatório de gastos')),
-      body: Center(child: Text('Relatório de gastos')),
+      appBar: AppBar(title: const Text('Relatório de gastos')),
+      body: Center(child: const Text('Relatório de gastos')),
     );
   }
 }

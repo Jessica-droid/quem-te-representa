@@ -25,4 +25,21 @@ class Representative {
       email: json['email'] as String?,
     );
   }
+
+  Representative copy({
+    String? name,
+    String? partyAcronym,
+    String? state,
+    String? photoUrl,
+    String? email,
+  }) {
+    return Representative(
+      id: id,
+      name: name ?? this.name,
+      partyAcronym: partyAcronym ?? this.partyAcronym,
+      state: state ?? this.state,
+      photoUrl: photoUrl ?? this.photoUrl,
+      email: email ?? this.email,
+    );
+  }
 }
