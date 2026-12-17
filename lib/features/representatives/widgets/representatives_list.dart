@@ -10,40 +10,23 @@ class RepresentativesList extends StatelessWidget {
     required this.onFavoriteClick,
   });
 
-  final Future<List<Representative>> _representativesList;
+  final List<Representative> _representativesList;
   final void Function(Representative) onItemClick;
   final void Function(Representative) onFavoriteClick;
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: _representativesList,
-      builder: (context, snapshot) {
-        //TODO transfer the state control to viewmodel
-        if (snapshot.connectionState != ConnectionState.done) {
-          return Center(child: CircularProgressIndicator());
-        }
-        if (snapshot.hasError) {
-          return Center(
-            child: Text('Erro ao realizar busca: ${snapshot.error}'),
-          );
-        }
+    return ListView.separated(
+      itemCount: _representativesList.length,
+      separatorBuilder: (BuildContext context, int index) =>
+          const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        final representative = _representativesList[index];
 
-        final items = snapshot.data!;
-
-        return ListView.separated(
-          itemCount: items.length,
-          separatorBuilder: (BuildContext context, int index) =>
-              SizedBox(height: 8),
-          itemBuilder: (context, index) {
-            final representative = items[index];
-
-            return RepresentativesListItem(
-              representative: representative,
-              onItemClick: onItemClick,
-              onFavoriteClick: onFavoriteClick,
-            );
-          },
+        return RepresentativesListItem(
+          representative: representative,
+          onItemClick: onItemClick,
+          onFavoriteClick: onFavoriteClick,
         );
       },
     );
