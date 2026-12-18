@@ -3,5 +3,5 @@ import 'package:quem_te_representa/features/representatives/models/representativ
 class RepresentativesScreenState {
   final List<Representative> representativesList;
 
-  const RepresentativesScreenState(this.representativesList);
+  const RepresentativesScreenState({required this.representativesList});
 }

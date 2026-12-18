@@ -14,7 +14,11 @@ class RepresentativesViewModel
     setState(const LoadingState());
     try {
       final representatives = await _repository.getRepresentatives();
-      setState(SuccessState(RepresentativesScreenState(representatives)));
+      setState(
+        SuccessState(
+          RepresentativesScreenState(representativesList: representatives),
+        ),
+      );
     } catch (e) {
       debugPrint('$e');
       setState(
